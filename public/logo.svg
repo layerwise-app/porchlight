@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Porchlight">
+  <defs>
+    <radialGradient id="glow" cx="590" cy="430" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0.3" stop-color="#f6c766" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#f6c766" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="#17332a" d="M0 0h1024v1024H0z"/>
+  <path fill="url(#glow)" d="M0 0h1024v1024H0z"/>
+  <path fill="#f6c766" d="M330 172h262a250 250 0 0 1 0 500H330z"/>
+  <path fill="#17332a" d="M572 172h44v500h-44zM330 400h512v44H330z"/>
+  <path fill="#f3ead8" d="M214 172h140v680H214z"/>
+  <path fill="#a8482d" d="M112 852h800v68H112z"/>
+</svg>

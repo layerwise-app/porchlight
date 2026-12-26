@@ -19,7 +19,7 @@ type Item =
 
 /** The rows on the page at once. More are swapped in while scrolling. */
 const ROWS = 260;
-const STEP = 80;
+const STEP = 40;
 /** Side talk this many lines away from its message leaves a pointer to it. */
 const FAR = 6;
 
@@ -91,6 +91,12 @@ function layOut(
 }
 const NONE: Message[] = [];
 
+const sameItem = (a: Item, b: Item) =>
+  a.t === 'said' && b.t === 'said'
+    ? a.m === b.m && a.first === b.first && a.stamp === b.stamp && a.parent === b.parent &&
+      a.replies.length === b.replies.length && a.replies.every((r, i) => r === b.replies[i])
+    : a.t === 'day' && b.t === 'day' && a.at === b.at;
+
 type Win = { opened: number; from: string | null; to: string | null };
 
 export function Log({ room, answer }: { room: string; answer?: string }) {
@@ -129,6 +135,7 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     [porch]
   );
 
+  const drawn = useRef(new Map<string, Item>());
   const items = useMemo(() => {
     const list = view.ids.map((id) => messages[id]).filter((m): m is Message => Boolean(m));
     const replies = new Map<string, Message[]>();
@@ -139,7 +146,13 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
         else replies.set(m.replyTo, [m]);
       }
     for (const l of replies.values()) l.sort((a, b) => a.seq - b.seq);
-    return layOut(list, replies, view.gaps, view.line, messages, me, muted, shown);
+    // A row that says the same keeps its identity, so it is not drawn again.
+    const made = layOut(list, replies, view.gaps, view.line, messages, me, muted, shown).map((item) => {
+      const last = drawn.current.get(item.key);
+      return last && sameItem(last, item) ? last : item;
+    });
+    drawn.current = new Map(made.map((item) => [item.key, item]));
+    return made;
   }, [view, messages, me, muted, shown, room]);
 
   // --- The window of rows -------------------------------------------------
@@ -165,10 +178,14 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     now = winAt(first, Math.min(items.length, first + ROWS));
   }
   let from = now.from ? (places.get(now.from) ?? 0) : 0;
-  const to = now.to ? (places.get(now.to) ?? items.length - 1) + 1 : items.length;
-  if (!now.to && to - from > ROWS + STEP * 2) {
-    now = winAt(to - ROWS, to);
+  let to = now.to ? (places.get(now.to) ?? items.length - 1) + 1 : items.length;
+  if (to - from > ROWS + STEP * 3) {
+    // Too many rows. Keep the ones around the line being read.
+    const reading = places.get(anchor.current?.id ?? '') ?? to;
+    const first = Math.max(from, Math.min(to - ROWS, reading - ROWS / 2));
+    now = winAt(first, first + ROWS);
     from = now.from ? places.get(now.from)! : 0;
+    to = now.to ? places.get(now.to)! + 1 : items.length;
   }
   useLayoutEffect(() => {
     if (win.opened !== now.opened || win.from !== now.from || win.to !== now.to) setWin(now);
@@ -338,13 +355,13 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     leaving.current = outgoing.length;
   }, [outgoing.length]);
 
-  const jump = (id: string) => {
-    const el = lineEl(id);
+  const jump = useCallback((id: string) => {
+    const el = box.current?.querySelector<HTMLElement>(`[data-id="${id}"]`);
     if (el) {
       el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       el.focus({ preventScroll: true });
     } else void porch.enter(room, id);
-  };
+  }, [porch, room]);
 
   // --- Keyboard -------------------------------------------------------------
   const onKeyDown = (e: KeyboardEvent) => {
@@ -454,6 +471,8 @@ const Row = memo(function Row({ row, line, animate, target, replying, active, se
   const { m, first, stamp, replies, parent } = row;
   const porch = usePorch();
   const [fresh] = useState(() => animate(m.id));
+  // Tools are made when the row is first pointed at or focused.
+  const [near, setNear] = useState(false);
   return (
     <article
       id={`m-${m.id}`}
@@ -467,6 +486,8 @@ const Row = memo(function Row({ row, line, animate, target, replying, active, se
       tabIndex={-1}
       aria-label={`${porch.nameOf(m.author) ?? 'Someone who left'}, ${new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`}
       className='line'
+      onPointerEnter={() => setNear(true)}
+      onFocus={() => setNear(true)}
       onClick={(e) => {
         const el = e.target as Element;
         if (el.closest('a,button,textarea,input,label,.notes,[role=dialog]') || !e.currentTarget.contains(el) || window.getSelection()?.toString()) return;
@@ -485,7 +506,7 @@ const Row = memo(function Row({ row, line, animate, target, replying, active, se
       ) : null}
       <Said m={m} />
       {m.pinned ? <p className='text-sm text-brick'>Pinned</p> : null}
-      <Tools m={m} onReply={() => { setReplying(m.id); setActive(null); }} />
+      {near || active ? <Tools m={m} onReply={() => { setReplying(m.id); setActive(null); }} /> : null}
     </article>
   );
 });

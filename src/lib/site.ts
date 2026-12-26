@@ -27,8 +27,8 @@ export const site: Site = {
   description:
     'Chat rooms for a club, a class, or a neighborhood. See at a glance who is around, and catch up without scrolling for an hour.',
   url: '',
-  image: '',
-  imageAlt: '',
+  image: '/og-image.jpg',
+  imageAlt: 'A row of 9 small houses in the evening, some with lit windows',
   googleSiteVerification: ''
 };
 

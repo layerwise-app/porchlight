@@ -1,7 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers';
 import { db } from '~/db';
 import { auth } from '~/lib/auth';
-import { config } from '~/porchlight.config';
+import { config, ownerEmail } from '~/porchlight.config';
 import { PorchError } from '~/shared/types';
 import { accountsFor, sessionTokenFrom } from './accounts';
 import type { Ctx } from './context';
@@ -11,7 +11,7 @@ export async function contextFor(request: Request): Promise<Ctx> {
   const url = new URL(request.url);
   return {
     db,
-    config,
+    config: { ...config, ownerEmail },
     storage: env.STORAGE,
     sendEmail: (input) => env.EMAIL.send(input),
     accounts: accountsFor(auth, db),

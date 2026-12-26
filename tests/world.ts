@@ -27,8 +27,7 @@ export async function world(change: (c: PorchlightConfig) => void = () => {}) {
   const { d1, meter, dispose } = await memoryD1();
   await migrate(drizzle(d1), { migrationsFolder: 'drizzle' });
   const db = openDb(d1);
-  const config = structuredClone(shipped);
-  config.ownerEmail = 'owner@example.test';
+  const config = { ...structuredClone(shipped), ownerEmail: 'owner@example.test' };
   change(config);
 
   const emails: SendEmailInput[] = [];

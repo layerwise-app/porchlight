@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useHydrated } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { ask, remote } from '~/client/backend';
 import { Porch } from '~/client/porch';
@@ -12,7 +12,7 @@ import type { Output } from '~/server/actions';
 import { when } from '~/shared/time';
 import type { Person } from '~/shared/types';
 import { Doorstep } from './app';
-import { Labeled } from './form';
+import { fields, Labeled } from './form';
 
 type Seen = Output<'peek'>;
 
@@ -51,28 +51,29 @@ export function Join({ token }: { token: string }) {
 }
 
 function Form({ token, button }: { token: string; button: string }) {
+  // Before the page is ready, a press would only reload it.
+  const ready = useHydrated();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const put = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   return (
     <form
+      method='post'
       className='space-y-4'
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
-        ask('join', { token, ...form }).then(
+        ask('join', { token, ...fields(e.currentTarget, 'name', 'email', 'password') }).then(
           ({ confirmFirst }) => navigate(confirmFirst ? { to: '/dashboard' } : { to: '/dashboard/$room', params: { room: config.rooms[0]!.slug }, search: {} }),
           (x: Error) => { setError(x.message); setBusy(false); }
         );
       }}
     >
-      <Labeled label='Your name' hint='The name your neighbors know.'><Input required autoFocus minLength={2} maxLength={40} autoComplete='name' value={form.name} onChange={put('name')} /></Labeled>
-      <Labeled label='Email'><Input required type='email' autoComplete='email' value={form.email} onChange={put('email')} /></Labeled>
-      <Labeled label='Password' hint='At least 8 characters.'><Input required type='password' minLength={8} maxLength={128} autoComplete='new-password' value={form.password} onChange={put('password')} /></Labeled>
+      <Labeled label='Your name' hint='The name your neighbors know.'><Input required autoFocus minLength={2} maxLength={40} autoComplete='name' name='name' /></Labeled>
+      <Labeled label='Email'><Input required type='email' autoComplete='email' name='email' /></Labeled>
+      <Labeled label='Password' hint='At least 8 characters.'><Input required type='password' minLength={8} maxLength={128} autoComplete='new-password' name='password' /></Labeled>
       {error ? <p role='alert' className='text-destructive'>{error}</p> : null}
-      <Button type='submit' size='lg' disabled={busy}>{busy ? 'Opening the door' : button}</Button>
+      <Button type='submit' size='lg' disabled={busy || !ready}>{busy ? 'Opening the door' : button}</Button>
     </form>
   );
 }

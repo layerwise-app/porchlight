@@ -97,7 +97,7 @@ function Header({ room }: { room: Room }) {
   const direct = room.kind === 'direct';
   return (
     <header className='z-10 shrink-0 border-b border-border bg-background'>
-      <div className='play flex w-full items-center gap-x-4 py-2 max-[719px]:!px-2.5 md:py-2.5'>
+      <div className='play flex w-full items-center gap-x-1 py-2 max-[719px]:!px-2 md:gap-x-4 md:py-2.5'>
         <PageLink className='min-h-10 content-center rounded px-1.5 text-[15px] text-brick md:hidden'>Street</PageLink>
         <div className='min-w-0 flex-1 min-[720px]:pl-[calc(var(--name)+var(--gutter))]'>
           <h1 className='truncate text-xl leading-tight sm:text-2xl'>{name}</h1>

@@ -312,13 +312,14 @@ export const Notes = memo(function Notes({ m, replies, line, replying, onDone, a
 
 function Note({ r, fresh, animate }: { r: Message; fresh: boolean; animate: boolean }) {
   const [open, setOpen] = useState(false);
+  const [near, setNear] = useState(false);
   const mine = useState$((s) => s.me.id === r.author);
   const muted = useState$((s) => s.muted.has(r.author));
   const [show, setShow] = useState(false);
   if (muted && !show)
     return <button type='button' className='note block text-sm text-muted-foreground' onClick={() => setShow(true)}>1 reply from someone you muted</button>;
   return (
-    <div id={`m-${r.id}`} data-id={r.id} className='note line' data-new={animate || undefined} data-active={open || undefined}
+    <div id={`m-${r.id}`} data-id={r.id} className='note line' data-new={animate || undefined} data-active={open || undefined} onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}
       onClick={(e) => { if (!(e.target as Element).closest('a,button,textarea,input,label')) setOpen(!open); }}>
       <p className='flex items-baseline gap-2'>
         <PersonName id={r.author} />
@@ -326,7 +327,7 @@ function Note({ r, fresh, animate }: { r: Message; fresh: boolean; animate: bool
         {fresh && !mine ? <span className='text-sm font-semibold text-brick'>new</span> : null}
       </p>
       <Said m={r} />
-      <Tools m={r} onReply={() => window.dispatchEvent(new CustomEvent('porch:reply', { detail: r.replyTo }))} />
+      {near || open ? <Tools m={r} onReply={() => window.dispatchEvent(new CustomEvent('porch:reply', { detail: r.replyTo }))} /> : null}
     </div>
   );
 }

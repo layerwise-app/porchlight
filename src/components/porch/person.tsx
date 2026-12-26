@@ -11,11 +11,25 @@ export const Pane = ({ lit, typing }: { lit: boolean; typing?: boolean }) => (
 
 const ROLE = { owner: 'Owner', host: 'Host', member: '' };
 
-/** A name you can press, to write to the person or mute them. */
+const pressable = 'name max-w-full text-left hover:underline hover:decoration-brick hover:decoration-2 hover:underline-offset-4';
+
+/** A name you can press. The card behind it is made on the first press. */
 export function PersonName({ id, className = '' }: { id: string; className?: string }) {
+  const [used, setUsed] = useState(false);
+  const name = useState$((s) => (s.people[id]?.gone ? undefined : s.people[id]?.name));
+  if (!name) return <span className={`name text-muted-foreground ${className}`}>Someone who left</span>;
+  if (used) return <PersonCard id={id} className={className} />;
+  return (
+    <button type='button' aria-haspopup='dialog' className={`${pressable} ${className}`} onClick={() => setUsed(true)}>
+      {name}
+    </button>
+  );
+}
+
+function PersonCard({ id, className }: { id: string; className: string }) {
   const porch = usePorch();
   const { toRoom } = usePlaces();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const person = useState$((s) => s.people[id]);
   const muted = useState$((s) => s.muted.has(id));
   const mine = useState$((s) => s.me.id === id);
@@ -23,11 +37,11 @@ export function PersonName({ id, className = '' }: { id: string; className?: str
     const r = person?.here && person.room ? s.rooms[person.room] : undefined;
     return r && r.kind !== 'direct' ? r.name : '';
   });
-  const name = person?.name ?? 'Someone who left';
-  if (!person || person.gone) return <span className={`name text-muted-foreground ${className}`}>{name}</span>;
+  if (!person) return null;
+  const { name } = person;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className={`name max-w-full text-left hover:underline hover:decoration-brick hover:decoration-2 hover:underline-offset-4 ${className}`}>
+      <PopoverTrigger className={`${pressable} ${className}`}>
         {name}
       </PopoverTrigger>
       <PopoverContent align='start' className='w-72 space-y-3 p-4'>

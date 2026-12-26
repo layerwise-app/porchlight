@@ -1,11 +1,11 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  resolve: { alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) } },
+// `pnpm test` runs the tests. `pnpm measure` runs tests/cost.measure.ts.
+export default defineConfig(({ mode }) => ({
+  resolve: { tsconfigPaths: true },
   test: {
-    include: ['tests/**/*.test.{ts,tsx}'],
+    include: [mode === 'measure' ? 'tests/*.measure.ts' : 'tests/*.test.ts'],
     testTimeout: 30_000,
     hookTimeout: 30_000
   }
-});
+}));

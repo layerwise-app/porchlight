@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { usePorch, useState$ } from '~/client/react';
 import { RoomLink } from '~/components/porch/places';
 import type { Room } from '~/shared/types';
@@ -43,12 +43,23 @@ export function Street({ current, children, compact }: { current?: string; child
   const people = useState$((s) => s.people);
   const now = useState$((s) => s.now);
   const porch = usePorch();
+  const row = useRef<HTMLElement>(null);
+  const count = houses.length;
+  // When the street is wider than the screen, stand in front of the current house.
+  useEffect(() => {
+    const el = row.current;
+    const lot = el?.querySelector<HTMLElement>('[aria-current=page]');
+    if (!el || !lot || !count) return;
+    const a = el.getBoundingClientRect();
+    const b = lot.getBoundingClientRect();
+    el.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+  }, [current, count]);
   return (
     <div className='street' style={compact ? ({ '--lot': '118px', '--walk': '50px' } as object) : undefined}>
       <HouseInk />
       {children}
       <FarAway />
-      <nav aria-label='Rooms on the street' className='street-row'>
+      <nav ref={row} aria-label='Rooms on the street' className='street-row'>
         {houses.map((room) => {
           const life = lifeOf(room, { people, now });
           const name = roomName(room, porch.get());

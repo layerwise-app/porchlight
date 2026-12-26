@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useHydrated } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ask } from '~/client/backend';
 import { Doorstep } from '~/components/porch/app';
@@ -13,6 +13,8 @@ export const Route = createFileRoute('/email-off')({
 
 /** Asks for 1 press, because mail scanners open links by themselves. */
 function EmailOff() {
+  // Before the page is ready, a press would only reload it.
+  const ready = useHydrated();
   const { t } = Route.useSearch();
   const [state, setState] = useState<'ask' | 'done' | string>('ask');
   return (
@@ -23,7 +25,7 @@ function EmailOff() {
         <>
           <p>You will not get an email any more when someone names you while you are away. The letter still waits in the mailbox on the street.</p>
           {state === 'ask' ? null : <p role='alert' className='text-destructive'>{state}</p>}
-          <Button size='lg' onClick={() => ask('emailOff', { token: t }).then(() => setState('done'), (e: Error) => setState(e.message))}>Turn them off</Button>
+          <Button size='lg' disabled={!ready} onClick={() => ask('emailOff', { token: t }).then(() => setState('done'), (e: Error) => setState(e.message))}>Turn them off</Button>
         </>
       )}
       <p className='text-[15px]'><Link to='/dashboard' className='text-link'>Go to the street</Link></p>

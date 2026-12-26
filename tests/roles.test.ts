@@ -62,6 +62,21 @@ describe('roles', () => {
   });
 });
 
+describe('a new owner', () => {
+  it('takes over by opening the app, and the old owner stays as a host', async () => {
+    const other = await world();
+    const next = await other.join('Nell Next');
+    const { email } = (await next.ask('boot')).me;
+    other.config.ownerEmail = email;
+    expect((await next.ask('boot')).me.role).toBe('member');
+    await other.confirm(next);
+    expect((await next.ask('boot')).me.role).toBe('owner');
+    expect((await other.owner.ask('boot')).me.role).toBe('host');
+    expect(await refusal(other.owner.ask('setRole', { id: next.id, role: 'member' }))).toBe('forbidden');
+    await other.dispose();
+  });
+});
+
 describe('paused and removed people', () => {
   it('are stopped on their next request, everywhere', async () => {
     const pat = await w.join('Pat Paused');

@@ -25,7 +25,7 @@ export function HostDesk({ tab, onTab }: { tab: Tab; onTab(tab: Tab): void }) {
     return <Page title='Host desk'><p className='mt-4 text-muted-foreground'>Only hosts can open this page.</p></Page>;
   return (
     <Page title='Host desk'>
-      <div role='tablist' aria-label='Host desk' className='mt-5 -ml-2.5 flex flex-wrap gap-1 border-b border-border pb-2'>
+      <div role='tablist' aria-label='Host desk' className='mt-5 -ml-2 flex border-b sm:-ml-2.5 sm:gap-1 border-border pb-2'>
         {TABS.map((t) => (
           <button key={t} id={`tab-${t}`} type='button' role='tab' aria-selected={t === tab} aria-controls='desk' tabIndex={t === tab ? 0 : -1} onClick={() => onTab(t)}
         onKeyDown={(e) => {
@@ -35,7 +35,7 @@ export function HostDesk({ tab, onTab }: { tab: Tab; onTab(tab: Tab): void }) {
           onTab(next);
           document.getElementById(`tab-${next}`)?.focus();
         }}
-            className='min-h-10 rounded px-2.5 text-muted-foreground hover:bg-muted aria-selected:font-semibold aria-selected:text-foreground aria-selected:underline aria-selected:decoration-brick aria-selected:decoration-2 aria-selected:underline-offset-8'>
+            className='min-h-10 rounded px-2 text-muted max-sm:text-[15px] sm:px-2.5-foreground hover:bg-muted aria-selected:font-semibold aria-selected:text-foreground aria-selected:underline aria-selected:decoration-brick aria-selected:decoration-2 aria-selected:underline-offset-8'>
             {NAMES[t]}{t === 'reports' && open ? ` (${open})` : ''}
           </button>
         ))}

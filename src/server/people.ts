@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import {
   attachment,
   invitation,
@@ -47,6 +47,10 @@ export async function boot(
 ): Promise<Boot & { reports: number }> {
   // The cursor comes first, so nothing sent while loading is missed.
   const cursor = await startCursor(ctx, self);
+  if (self.role !== 'owner' && (await isOwnerAddress(ctx, self.id))) {
+    await claimOwner(ctx);
+    self = { ...self, role: 'owner' };
+  }
   const rows = await readableRooms(ctx, self.id);
   const visible = new Set(rows.map((r) => r.id));
   const [me, everyone, rooms, savedRows, mutedRows, reports] = await Promise.all([
@@ -272,6 +276,15 @@ async function addMember(
   return true;
 }
 
+/** Whether this person has the confirmed address from the config file. */
+async function isOwnerAddress(ctx: Ctx, id: string) {
+  const [account] = await ctx.db
+    .select({ email: user.email, ok: user.emailVerified })
+    .from(user)
+    .where(eq(user.id, id));
+  return Boolean(account?.ok) && account!.email.toLowerCase() === ctx.config.ownerEmail.toLowerCase();
+}
+
 /** Gives the owner's place to the confirmed owner address, and opens the street. */
 export async function claimOwner(ctx: Ctx) {
   if (!ctx.sessionToken) throw new PorchError('signed-out', 'Sign in first.');
@@ -302,6 +315,13 @@ export async function claimOwner(ctx: Ctx) {
         }))
       )
       .onConflictDoNothing();
+  // There is 1 owner. The one before stays on as a host.
+  const before = await ctx.db
+    .update(member)
+    .set({ role: 'host' })
+    .where(and(eq(member.role, 'owner'), ne(member.id, account.id)))
+    .returning({ id: member.id });
+  for (const { id } of before) await log(ctx, { kind: 'person', refId: id });
   const [already] = await ctx.db.select().from(member).where(eq(member.id, account.id));
   if (already) {
     await ctx.db.batch([

@@ -12,7 +12,7 @@ export type Db = ReturnType<typeof openDb>;
 /** What the rules need from the outside. Tests pass their own. */
 export type Ctx = {
   db: Db;
-  config: PorchlightConfig;
+  config: PorchlightConfig & { ownerEmail: string };
   storage: Pick<ProjectStorageRpc, 'put' | 'get' | 'delete'>;
   sendEmail(input: SendEmailInput): Promise<SendEmailResult>;
   /** Accounts, kept behind an interface so rules do not depend on the library. */

@@ -21,9 +21,6 @@ importers:
       '@fontsource-variable/atkinson-hyperlegible-next':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/outfit':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@fontsource-variable/vollkorn':
         specifier: ^5.3.1
         version: 5.3.1
@@ -807,9 +804,6 @@ packages:
 
   '@fontsource-variable/atkinson-hyperlegible-next@5.3.1':
     resolution: {integrity: sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==}
-
-  '@fontsource-variable/outfit@5.3.0':
-    resolution: {integrity: sha512-fPb5XnYK0k7SbR++HEmm4+ZqDszmLKQ+sPRUr8oQ/KNC0vy6r6hazJFe8iYozv4cqlHbvJ/JECkJWrfDodUMVQ==}
 
   '@fontsource-variable/vollkorn@5.3.1':
     resolution: {integrity: sha512-9G+Ocm8MFIhivMRqUKsLvbgHFJAtAEpKMrf3O0Y9lOObfYy+Wxw06E1RBhWBS/+GnUY68JYu/1kimlLG0+4kCg==}
@@ -5285,8 +5279,6 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/atkinson-hyperlegible-next@5.3.1': {}
-
-  '@fontsource-variable/outfit@5.3.0': {}
 
   '@fontsource-variable/vollkorn@5.3.1': {}
 

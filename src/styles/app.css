@@ -465,7 +465,7 @@
 
 /* "3 new below" stays out of the words when there is a margin for it. */
 .below { translate: -50% 0; }
-@media (min-width: 1160px) { .below { translate: 296px 0; } }
+@media (min-width: 1160px) { .below { bottom: -52px; left: calc(50% + 268px); translate: none; } }
 
 /* Words fade out just above your own line. */
 [data-composer] { position: relative; padding-top: 6px; }
@@ -488,6 +488,11 @@
 .text-link { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .text-link:hover { text-decoration-color: var(--brick); }
 
+/* More houses than fit: the street scrolls sideways, and names never touch. */
+@media (min-width: 720px) {
+  .street-row { justify-content: safe center; overflow-x: auto; padding-top: 14px; scrollbar-width: thin; }
+  .lot { min-width: 112px; }
+}
 @media (max-width: 719px) {
   .street-row { flex-wrap: wrap; gap: 10px 0; padding: 0; }
   .street-far, .street-trees { display: none; }

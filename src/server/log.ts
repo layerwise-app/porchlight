@@ -210,7 +210,7 @@ export async function touch(
       kind: 'typing',
       roomId: to,
       refId: self.id,
-      once: `typing:${self.id}:${to}:${Math.floor(now / 3000)}`
+      once: `typing:${self.id}:${to}:${Math.floor(now / 1000)}`
     });
   if (!moved && now - self.hereAt < heartbeat * 1000) return;
 

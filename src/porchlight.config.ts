@@ -4,6 +4,12 @@
  * them into src/styles/design-system.css.
  */
 
+/**
+ * This address becomes the owner once it is confirmed. Only the server uses it,
+ * so it stays apart from `config`, which the browser gets too.
+ */
+export const ownerEmail = 'owner@example.com';
+
 export type HouseKey =
   | 'porch'
   | 'workshop'
@@ -58,8 +64,6 @@ export type PorchlightConfig = {
     /** Days and dates are shown in each person's own time zone. */
     locale: string;
   };
-  /** This address becomes the owner once it is confirmed. */
-  ownerEmail: string;
   join: { openToAnyone: boolean };
   colors: { evening: Palette; day: Palette };
   fonts: { names: string; messages: string; packages: string[] };
@@ -114,7 +118,6 @@ export const config: PorchlightConfig = {
     tagline: 'Chat rooms for people who live near each other',
     locale: 'en-US'
   },
-  ownerEmail: 'owner@example.com',
   join: { openToAnyone: false },
   colors: {
     evening: {

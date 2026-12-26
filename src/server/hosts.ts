@@ -105,7 +105,7 @@ export async function createRoom(ctx: Ctx, self: Self, input: RoomInput) {
   }
   await ctx.db.batch([
     log(ctx, { kind: 'room', roomId: id, refId: id }),
-    record(ctx, self, 'made a room', null, input.private ? 'a private room' : name)
+    record(ctx, self, 'opened', null, input.private ? 'a private room' : name)
   ]);
   return (await roomViews(ctx, self, [made]))[0]!;
 }
@@ -125,7 +125,7 @@ export async function editRoom(
       .set({ name, about: cleanLine(input.about, 160), house: input.house })
       .where(eq(room.id, where.id)),
     log(ctx, { kind: 'room', roomId: where.id, refId: where.id }),
-    record(ctx, self, 'changed a room', null, where.kind === 'private' ? 'a private room' : name)
+    record(ctx, self, 'changed the name or house of', null, where.kind === 'private' ? 'a private room' : name)
   ]);
   const next = await needRoom(ctx, self.id, where.id);
   return (await roomViews(ctx, self, [next]))[0]!;
@@ -169,7 +169,7 @@ export async function setRoomPeople(
   }
   await ctx.db.batch([
     log(ctx, { kind: 'room', roomId: where.id, refId: where.id }),
-    record(ctx, self, 'changed who is in a room', null, 'a private room')
+    record(ctx, self, 'changed who is in', null, 'a private room')
   ]);
   return (await roomViews(ctx, self, [where]))[0]!;
 }
@@ -193,7 +193,7 @@ export async function closeRoom(ctx: Ctx, self: Self, input: { id: string }) {
     await log(ctx, { kind: 'room-gone', refId: where.id });
   for (const p of inside)
     await log(ctx, { kind: 'room-gone', toId: p.id, refId: where.id });
-  await record(ctx, self, 'closed a room', null, where.kind === 'private' ? 'a private room' : where.name);
+  await record(ctx, self, 'closed', null, where.kind === 'private' ? 'a private room' : where.name);
   return { ok: true };
 }
 
@@ -228,7 +228,7 @@ export async function invite(
       maxUses: input.uses
     })
     .returning();
-  await record(ctx, self, 'made an invitation', null, input.label ? cleanLine(input.label, 60) : '');
+  await record(ctx, self, 'made an invitation', null, input.label ? `for ${cleanLine(input.label, 60)}` : '');
   return { link: `${ctx.origin}/join/${token}`, invitation: invitationView(row!) };
 }
 
@@ -326,7 +326,7 @@ export async function closeReport(
       self,
       input.removeMessage ? 'removed a message by' : 'closed a report about',
       m?.authorId ?? null,
-      row.reason
+      `(reported: ${row.reason.toLowerCase()})`
     ),
     log(ctx, { kind: 'report', refId: row.messageId })
   ]);
