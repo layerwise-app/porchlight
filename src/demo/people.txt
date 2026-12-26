@@ -1,0 +1,64 @@
+you|Robin Vance|No. 41, the green door. Moved in last October.|member
+ing|Ingrid Solberg|No. 12. Retired librarian. Early.|host
+wal|Walt Kovach|No. 19. Keeper of the Tool Library.|host
+bea|Bea Lindqvist|No. 8. Makes the lists.|owner
+mar|Marta Reyes|No. 23. Night nurse, St. Luke's.|member
+dev|Dev Patel|No. 30. Has a drone. Is sorry about the drone.|member
+jun|June Halloran|No. 15. Names her tomatoes.|member
+thu|Thuy Pham|No. 27. Weighs flour.|member
+sam|Samir Haddad|No. 34. Dad of 2, sleep of none.|member
+osk|Oskar Niemi|No. 5. Sauna is on Saturdays.|member
+ren|Renee Dubois|No. 21. Belongs to Pickle.|member
+tom|Tomasz Wilk|No. 38. Snow Crew. 2 shovels, 1 blower.|host
+kei|Keisha Brown|No. 11. Teaches grade 4.|member
+lou|Lou Anders|No. 2. Here since 1961.|member
+fin|Finn O'Dell|No. 14, upstairs. Will mow.|member
+ada|Ada Okonkwo|No. 29. Bridges by day, birds by morning.|member
+gus|Gus Marchetti|No. 17. Carpenter. Sworn enemy of Gerald.|member
+cal|Cal Whitebear|No. 44. On the lake if the door is locked.|member
+nor|Nora Fitch|No. 9. Your mail carrier.|member
+jo|Jo Tran|No. 25, basement. Thesis due.|member
+ben|Ben Sather|No. 32. Has a spreadsheet for that.|member
+yas|Yasmin Farah|No. 36. Fixes bikes.|member
+ed|Ed Grabowski|No. 20. Corner lot.|member
+pri|Priya Nair|No. 26. New baby, no sleep.|member
+hel|Helmi Aho|No. 6. Quilts.|member
+max|Max Lindqvist|No. 8. Bea's other half.|member
+ros|Rosa Delgado|No. 40. Runs the choir.|member
+wen|Wendell Price|No. 3. Trains, mostly.|member
+ann|Anneke Visser|No. 16. Tall. Can reach it.|member
+tar|Tariq Aziz|No. 33. Drives the 7 bus.|member
+liv|Liv Bergstrom|No. 10. Skis until June.|member
+col|Colleen Murphy|No. 18. Finn's landlady.|member
+dan|Danny Cho|No. 24. Plays the cello.|member
+eth|Ethel Swenson|No. 4. Pie.|member
+mik|Mikael Lund|No. 7. Potter.|member
+sof|Sofia Marino|No. 22. Vet tech.|member
+abe|Abe Rosen|No. 28. Retired judge. Fair at cards.|member
+nad|Nadia Petrov|No. 31. Swims in the lake. Yes, now.|member
+tre|Trevor Hines|No. 35. New roof, new problems.|member
+ime|Imelda Cruz|No. 37. Night baker.|member
+gar|Garth Olson|No. 39. Owns the big ladder.|member
+zoe|Zoe Halvorsen|No. 42. Paints signs.|member
+kip|Kip Larsen|No. 43. Learning the accordion.|member
+pao|Paolo Conti|No. 13. Coffee people.|member
+ruth|Ruth Ann Bell|No. 1. Watches the corner.|member
+jam|Jamal Washington|No. 45. Coaches soccer.|member
+eli|Eli Stone|No. 46. Beekeeper, 2 hives.|member
+may|May Xiong|No. 47. Peppers and herbs.|member
+hug|Hugo Berg|No. 48. Radio repair.|member
+vio|Violet Hart|No. 49. Reads tarot, badly.|member
+ivy|Ivy Chen|No. 50. Grade 8 science.|member
+otto|Otto Weiss|No. 51. Clocks.|member
+lena|Lena Fischer|No. 51. Not clocks.|member
+bru|Bruno Silva|No. 52. Line cook.|member
+aki|Aki Tanaka|No. 53. Studies ice.|member
+mae|Mae Johnson|No. 54. Foster kittens.|member
+des|Desmond Clarke|No. 55. Paramedic.|member
+sal|Sally Knutson|No. 56. Knits.|member
+per|Per Dahl|No. 57. Loppet, 31 times.|member
+fay|Fay Monroe|No. 58. Piano lessons.|member
+wil|Will Tennant|No. 59. Renting for a year.|member
+ola|Ola Adeyemi|No. 60. Just moved in.|member
+cat|Catherine Moe|No. 61. Quiet.|member
+rex|Rex Tully|No. 62. Has a trailer.|member

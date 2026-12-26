@@ -1,98 +1,60 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router';
-import { Badge } from '~/components/ui/badge';
+import { ClientOnly, createFileRoute, Link, Outlet, redirect, useMatchRoute, useParams } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { ask, remote } from '~/client/backend';
+import { App, Doorstep, Loading } from '~/components/porch/app';
+import { ConfirmCode } from '~/components/porch/pages';
 import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
+import { authClient } from '~/lib/auth-client';
 import { getAuthSession } from '~/lib/auth.functions';
+import { config } from '~/porchlight.config';
 import { seo } from '~/utils/seo';
 
-const createdAtFormatter = new Intl.DateTimeFormat('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'UTC',
-  timeZoneName: 'short'
-});
-
 export const Route = createFileRoute('/dashboard')({
-  beforeLoad: async () => {
-    const session = await getAuthSession();
-    if (!session) {
-      throw redirect({ to: '/sign-in' });
-    }
-
-    return { user: session.user };
+  // Only a shortcut to the sign-in page. The server checks membership again on
+  // every request, in src/server/guard.ts.
+  beforeLoad: async ({ cause, location }) => {
+    if (cause === 'stay') return;
+    if (!(await getAuthSession())) throw redirect({ to: '/sign-in', search: { to: location.href } });
   },
-  head: () =>
-    seo({
-      title: 'Dashboard',
-      description: 'View your account information',
-      noindex: true
-    }),
-  component: DashboardPage
+  head: () => seo({ title: config.community.name, noindex: true }),
+  component: Dashboard
 });
 
-function DashboardPage() {
-  const { user } = Route.useRouteContext();
-  const createdAt = createdAtFormatter.format(new Date(user.createdAt));
-
+function Dashboard() {
+  const { room } = useParams({ strict: false });
+  const home = Boolean(useMatchRoute()({ to: '/dashboard' }));
   return (
-    <div className='min-h-[100dvh] bg-muted/30'>
-      <header className='border-b bg-background'>
-        <div className='container mx-auto flex h-16 items-center justify-between px-6 sm:px-8'>
-          <Link to='/' className='font-semibold tracking-tight'>
-            My App
-          </Link>
-          <Button variant='outline' asChild>
-            <Link to='/'>Back home</Link>
-          </Button>
-        </div>
-      </header>
+    <ClientOnly fallback={<Loading />}>
+      <App make={() => remote} base='/dashboard' room={room} home={home} signedOut={<NotAMember />}><Outlet /></App>
+    </ClientOnly>
+  );
+}
 
-      <main className='container mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16'>
-        <div className='mb-8 space-y-2'>
-          <h1 className='text-3xl font-semibold tracking-tight'>
-            Your account
-          </h1>
-          <p className='text-muted-foreground'>
-            The profile connected to your current session.
-          </p>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{user.name}</CardTitle>
-            <CardDescription>Account information</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className='grid gap-6 sm:grid-cols-2'>
-              <div className='space-y-1'>
-                <dt className='text-sm text-muted-foreground'>Email</dt>
-                <dd className='font-medium break-all'>{user.email}</dd>
-              </div>
-              <div className='space-y-1'>
-                <dt className='text-sm text-muted-foreground'>Email status</dt>
-                <dd>
-                  <Badge variant={user.emailVerified ? 'secondary' : 'outline'}>
-                    {user.emailVerified ? 'Verified' : 'Not verified'}
-                  </Badge>
-                </dd>
-              </div>
-              <div className='space-y-1 sm:col-span-2'>
-                <dt className='text-sm text-muted-foreground'>Registered</dt>
-                <dd className='font-medium'>{createdAt}</dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+/** Signed in but not a member: the owner before the first visit, or signed out. */
+function NotAMember() {
+  const [who, setWho] = useState<{ email: string; ok: boolean } | null | undefined>();
+  const [error, setError] = useState('');
+  const claim = () =>
+    ask('claimOwner', {}).then(() => window.location.assign('/dashboard'), (e: Error) => setError(e.message));
+  useEffect(() => {
+    void authClient.getSession().then(({ data }) => {
+      const found = data ? { email: data.user.email, ok: data.user.emailVerified } : null;
+      setWho(found);
+      if (found?.ok) void claim();
+    });
+  }, []);
+  if (who === undefined || (who?.ok && !error)) return <Loading />;
+  if (who && !who.ok)
+    return (
+      <Doorstep title='Confirm that you are the owner'>
+        <ConfirmCode email={who.email} done={() => void claim()} />
+        {error ? <p role='alert' className='text-destructive'>{error}</p> : null}
+      </Doorstep>
+    );
+  return (
+    <Doorstep title={who ? 'You are not a member yet' : 'You are signed out'}>
+      <p>{who ? 'This account has no place in the community. Ask a member for an invitation link.' : 'Sign in again to go on. Messages you did not send yet are kept in this browser.'}</p>
+      <Button asChild><Link to='/sign-in'>Sign in</Link></Button>
+    </Doorstep>
   );
 }

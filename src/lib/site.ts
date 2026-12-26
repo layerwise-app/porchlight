@@ -23,8 +23,9 @@ type Site = {
 
 /** What search engines and link previews read about this site. */
 export const site: Site = {
-  name: 'My App',
-  description: 'Built with Layerwise',
+  name: 'Porchlight',
+  description:
+    'Chat rooms for a club, a class, or a neighborhood. See at a glance who is around, and catch up without scrolling for an hour.',
   url: '',
   image: '',
   imageAlt: '',
@@ -32,7 +33,7 @@ export const site: Site = {
 };
 
 /** Public pages in `/sitemap.xml`. Add every page search engines should find. */
-export const sitemapPaths: string[] = ['/'];
+export const sitemapPaths: string[] = ['/', '/demo'];
 
 const requestOrigin = createIsomorphicFn()
   .server(() => getRequestUrl().origin)
