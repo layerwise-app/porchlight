@@ -77,14 +77,14 @@ function Around() {
   const me = useState$((s) => s.me);
   const porch = usePorch();
   const here = Object.values(people)
-    .filter((p) => p.here && p.id !== me.id)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter((p) => p.here)
+    .sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id) || a.name.localeCompare(b.name));
   const [all, setAll] = useState(false);
   const shown = all ? here : here.slice(0, 12);
   return (
     <section aria-labelledby='around' className='min-[720px]:max-[1159px]:ml-[calc(var(--name)+var(--gutter))]'>
-      <h2 id='around' className='text-2xl'>{here.length ? `${count(here.length, 'neighbor')} around` : 'Nobody else is around'}</h2>
-      {here.length ? null : <p className='mt-2 text-muted-foreground'>Leave a message. People see it when they come by.</p>}
+      <h2 id='around' className='text-2xl'>{here.length > 1 ? `${here.length} people around` : 'Only you are around'}</h2>
+      {here.length > 1 ? null : <p className='mt-2 text-muted-foreground'>Leave a message. People see it when they come by.</p>}
       <ul className='mt-3 min-[480px]:max-[1159px]:columns-2'>
         {shown.map((p) => {
           const r = p.room ? rooms[p.room] : undefined;
@@ -92,6 +92,7 @@ function Around() {
             <li key={p.id} className='flex min-h-8 items-center gap-2.5'>
               <Pane lit />
               <PersonName id={p.id} className='shrink-0 text-base' />
+              {p.id === me.id ? <span className='text-sm text-muted-foreground'>you</span> : null}
               {r && r.kind !== 'direct' ? <span className='truncate text-sm text-muted-foreground'>{roomName(r, porch.get())}</span> : null}
             </li>
           );

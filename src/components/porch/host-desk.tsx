@@ -35,7 +35,7 @@ export function HostDesk({ tab, onTab }: { tab: Tab; onTab(tab: Tab): void }) {
           onTab(next);
           document.getElementById(`tab-${next}`)?.focus();
         }}
-            className='min-h-10 rounded px-2 text-muted max-sm:text-[15px] sm:px-2.5-foreground hover:bg-muted aria-selected:font-semibold aria-selected:text-foreground aria-selected:underline aria-selected:decoration-brick aria-selected:decoration-2 aria-selected:underline-offset-8'>
+            className='min-h-10 rounded px-2 text-muted-foreground max-sm:text-[15px] sm:px-2.5 hover:bg-muted hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:underline aria-selected:decoration-brick aria-selected:decoration-2 aria-selected:underline-offset-8'>
             {NAMES[t]}{t === 'reports' && open ? ` (${open})` : ''}
           </button>
         ))}
@@ -75,7 +75,7 @@ function Reports() {
       {list.map((r) => {
         const lines = [...r.around, r.message].sort((a, b) => a.seq - b.seq);
         return (
-          <li key={r.id} className={r.status === 'closed' ? 'opacity-70' : ''}>
+          <li key={r.id}>
             <h2 className='text-xl'>{r.reason}{r.roomName ? ` in ${r.roomName}` : ', from a private conversation'}</h2>
             <p className='text-[15px] text-muted-foreground'>
               Reported by {porch.nameOf(r.reporter) ?? 'someone who left'}, {when(r.createdAt, porch.backend.now())}

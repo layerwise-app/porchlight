@@ -62,7 +62,7 @@ export const actions = {
     z.object({
       cursor: z.string().max(600),
       room: id.nullable(),
-      typing: z.boolean().optional()
+      typing: z.boolean().optional(), still: z.boolean().optional()
     }),
     sync
   ),

@@ -77,7 +77,7 @@ export function SearchPage({ asked }: { asked: Asked }) {
   const porch = usePorch();
   const navigate = useNavigate();
   const [form, setForm] = useState(asked);
-  const [found, setFound] = useState<{ list: Message[]; more: boolean } | null>(null);
+  const [found, setFound] = useState<{ list: Message[]; more: boolean; words: string } | null>(null);
   const [error, setError] = useState('');
   const people = useState$((s) => s.people);
   const rooms = useState$((s) => s.rooms);
@@ -94,7 +94,7 @@ export function SearchPage({ asked }: { asked: Asked }) {
       void navigate({ to: '.', search: Object.fromEntries(Object.entries(form).filter(([, v]) => v)) as never, replace: true });
       if (!any) return setFound(null);
       ask().then(
-        (r) => { if (!old) { setFound({ list: r.messages, more: r.more }); setError(''); } },
+        (r) => { if (!old) { setFound({ list: r.messages, more: r.more, words: form.q ?? '' }); setError(''); } },
         (e: Error) => { if (!old) setError(e.message); }
       );
     }, 250);
@@ -121,23 +121,23 @@ export function SearchPage({ asked }: { asked: Asked }) {
       <div aria-live='polite' className='mt-7'>
         {error ? <p role='alert' className='text-destructive'>{error}</p> : null}
         {!any ? (
-          <p className='text-muted-foreground'>Finds messages in every room you can read, newest first.</p>
+          <p className='text-muted-foreground'>Finds messages in every room you can read. Whole words come first, then words that start the same.</p>
         ) : found?.list.length ? (
           <>
-            <p className='text-[15px] text-muted-foreground'>{found.more ? `The newest ${found.list.length}` : count(found.list.length, 'message')}</p>
-            <ul className='mt-2 space-y-5'>{found.list.map((m) => <Found key={m.id} m={m} />)}</ul>
+            <p className='text-[15px] text-muted-foreground'>{found.more ? `The first ${found.list.length}` : count(found.list.length, 'message')}</p>
+            <ul className='mt-2 space-y-5'>{found.list.map((m) => <Found key={m.id} m={m} words={found.words} />)}</ul>
             {found.more ? (
               <Button
                 variant='outline'
                 className='mt-7'
-                onClick={() => ask(found.list.length).then((r) => setFound({ list: [...found.list, ...r.messages], more: r.more }), (e: Error) => setError(e.message))}
+                onClick={() => ask(found.list.length).then((r) => setFound({ ...found, list: [...found.list, ...r.messages], more: r.more }), (e: Error) => setError(e.message))}
               >
-                Show older ones
+                Show more
               </Button>
             ) : null}
           </>
         ) : found ? (
-          <p>Nothing matches. Try fewer words, or part of a word.</p>
+          <p>Nothing matches. Try fewer words, or the start of a word.</p>
         ) : null}
       </div>
     </Page>

@@ -79,21 +79,28 @@ export function RoomPage({ slug, m, answer }: { slug: string; m?: string; answer
   );
 }
 
+const listed = (list: (string | undefined)[]) =>
+  list.length > 2 ? `${list.slice(0, -1).join(', ')}, and ${list.at(-1)}` : list.join(' and ');
+
 const NOTIFY: [Notify, string][] = [['mentions', 'When someone names me'], ['all', 'For every message'], ['nothing', 'Never']];
 
 function Header({ room }: { room: Room }) {
   const porch = usePorch();
   const name = useState$((s) => roomName(room, s));
   const me = useState$((s) => s.me);
-  const here = useState$((s) => Object.values(s.people).filter((p) => p.here && p.room === room.id && p.id !== s.me.id).map((p) => p.id));
+  // You come first. The street counts the same people.
+  const here = useState$((s) => Object.values(s.people).filter((p) => p.here && p.room === room.id).sort((a, b) => Number(b.id === s.me.id) - Number(a.id === s.me.id)).map((p) => p.id));
   const { toPage } = usePlaces();
   const [show, setShow] = useState<'pinned' | 'people' | 'edit' | 'inside' | 'close' | null>(null);
   const [error, setError] = useState('');
   const host = me.role !== 'member' && room.kind !== 'direct' && !porch.backend.sample;
-  const firsts = here.map((id) => porch.nameOf(id)?.split(' ')[0] ?? 'Someone');
+  const others = here.filter((id) => id !== me.id);
+  const firsts = others.map((id) => porch.nameOf(id)?.split(' ')[0] ?? 'Someone');
   // 2 people with the same first name are shown with their whole names.
-  const first = here.slice(0, 3).map((id, i) => (firsts.indexOf(firsts[i]!) === firsts.lastIndexOf(firsts[i]!) ? firsts[i] : porch.nameOf(id)));
-  const who = here.length ? `${first.join(', ')}${here.length > 3 ? `, and ${here.length - 3} more` : ''} ${here.length === 1 ? 'is' : 'are'} here` : 'Nobody else is here';
+  const first = others.slice(0, 3).map((id, i) => (firsts.indexOf(firsts[i]!) === firsts.lastIndexOf(firsts[i]!) ? firsts[i] : porch.nameOf(id)));
+  const who = others.length
+    ? `${here.length} here: ${listed(['you', ...first, ...(others.length > 3 ? [`${others.length - 3} more`] : [])])}`
+    : 'Only you are here';
   const direct = room.kind === 'direct';
   return (
     <header className='z-10 shrink-0 border-b border-border bg-background'>
@@ -102,7 +109,7 @@ function Header({ room }: { room: Room }) {
         <div className='min-w-0 flex-1 min-[720px]:pl-[calc(var(--name)+var(--gutter))]'>
           <h1 className='truncate text-xl leading-tight sm:text-2xl'>{name}</h1>
           <button type='button' onClick={() => setShow('people')} className='flex max-w-full items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground md:text-[15px]'>
-            {here.length ? <Pane lit /> : null}
+            <Pane lit />
             <span className='truncate'>{room.kind === 'private' ? 'Private. ' : direct ? `Only ${(room.people?.length ?? 2) > 2 ? 'this group' : 'you 2'} can read this. ` : ''}{who}</span>
           </button>
         </div>
@@ -178,16 +185,17 @@ function Pinned({ room, name }: { room: Room; name: string }) {
 
 function WhoIsHere({ room, name, here }: { room: Room; name: string; here: string[] }) {
   const porch = usePorch();
-  const inside = room.people?.filter((id) => !here.includes(id) && id !== porch.get().me.id) ?? [];
+  const me = porch.get().me.id;
+  const inside = room.people?.filter((id) => !here.includes(id)) ?? [];
   return (
     <>
       <DialogHeader>
-        <DialogTitle className='text-2xl'>{here.length ? `${count(here.length, 'person', 'people')} in ${name}` : `${name} is empty right now`}</DialogTitle>
+        <DialogTitle className='text-2xl'>{count(here.length, 'person', 'people')} in {name}</DialogTitle>
         <DialogDescription>{room.about || 'Only the people in it can read it.'}</DialogDescription>
       </DialogHeader>
       <ul>
         {[...here, ...inside].map((id) => (
-          <li key={id} className='flex min-h-9 items-center gap-3'><Pane lit={here.includes(id)} /><PersonName id={id} /></li>
+          <li key={id} className='flex min-h-9 items-center gap-3'><Pane lit={here.includes(id)} /><PersonName id={id} />{id === me ? <span className='text-sm text-muted-foreground'>you</span> : null}</li>
         ))}
       </ul>
     </>

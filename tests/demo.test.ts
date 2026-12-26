@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { Porch } from '~/client/porch';
+import { lifeOf } from '~/components/street/life';
 import { createSample } from '~/demo/backend';
 import type { ActionName } from '~/server/actions';
 import type { Message } from '~/shared/types';
@@ -81,4 +82,23 @@ test('a message that arrives after a later one takes its place in order', () => 
   hear(say(3, 'me'), true);
   expect(porch.get().open.r!.ids).toEqual(['m1', 'm2', 'm3']);
   expect(porch.get().rooms.r!.unread).toBe(1);
+});
+
+test('you count in the room you are in as soon as you walk in', async () => {
+  vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));
+  vi.stubGlobal('window', new EventTarget());
+  const porch = new Porch(createSample());
+  await porch.start();
+  const { me, rooms, people, now } = porch.get();
+  const kitchen = Object.values(rooms).find((r) => r.slug === 'kitchen')!;
+  const here = () => lifeOf(kitchen, { people: porch.get().people, now }).here;
+  const before = lifeOf(kitchen, { people, now }).here;
+  porch.goTo(kitchen.id);
+  expect(here()).toBe(before + 1);
+  // Late news about yourself from the server does not take you out again.
+  (porch as unknown as { apply(a: object): void }).apply({ changes: [{ k: 'person', p: { ...people[me.id]!, room: null } }] });
+  expect(here()).toBe(before + 1);
+  porch.goTo(null);
+  expect(here()).toBe(before);
+  porch.stop();
 });

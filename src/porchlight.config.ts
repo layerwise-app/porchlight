@@ -21,7 +21,8 @@ export type HouseKey =
   | 'tower'
   | 'cottage';
 
-/** `wall`, `roof`, and `door` are daytime colors. Evening is mixed from them. */
+/** `wall`, `roof`, and `door` are daytime colors. Evening is mixed from them.
+    Keep yellow for the windows, so a light is easy to see. */
 export type House = {
   label: string;
   wall: string;
@@ -187,7 +188,7 @@ export const config: PorchlightConfig = {
       label: 'House with a greenhouse',
       wall: '#7f9c74',
       roof: '#2f5144',
-      door: '#e9c46a'
+      door: '#a8432a'
     },
     hall: {
       label: 'Brick house with 2 doors',
@@ -199,13 +200,13 @@ export const config: PorchlightConfig = {
       label: 'House with a plow garage',
       wall: '#7898a0',
       roof: '#3d4f55',
-      door: '#d9b04c'
+      door: '#efe6d2'
     },
     bungalow: {
       label: 'Low bungalow',
-      wall: '#e3bd62',
+      wall: '#5b8a83',
       roof: '#7a4630',
-      door: '#2f6a63'
+      door: '#efe6d2'
     },
     bakery: {
       label: 'House with a striped awning',
@@ -217,7 +218,7 @@ export const config: PorchlightConfig = {
       label: 'Tall house with a tower',
       wall: '#5f7383',
       roof: '#2e3b47',
-      door: '#e0a43a'
+      door: '#b0523a'
     },
     cottage: {
       label: 'Cottage with an arched door',

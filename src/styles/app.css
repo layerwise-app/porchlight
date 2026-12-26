@@ -162,6 +162,10 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
   ::selection {
     background: var(--lamp);
     color: var(--lamp-foreground);
@@ -370,6 +374,7 @@
 .words a:hover { color: var(--brick); }
 .name { font-family: var(--font-display); font-weight: 600; }
 .called { font-family: var(--font-display); font-weight: 600; font-size: 1.02em; }
+mark { background: var(--lamp); color: var(--lamp-foreground); padding-inline: 1px; border-radius: 2px; }
 .called[data-me] { background: var(--lamp); color: var(--lamp-foreground); padding: 0 4px; border-radius: 2px; }
 
 .line { position: relative; padding-block: 2px; scroll-margin-block: 90px; border-radius: 4px; }
@@ -384,10 +389,14 @@
   line-height: 1.2;
 }
 .line-who .name { font-size: 17px; line-height: 25px; }
-.line-time { display: block; font-size: 13px; color: var(--muted-foreground); }
+.line-time { display: block; font-size: 13px; line-height: 16px; color: var(--muted-foreground); }
 .line[data-seq]:not([data-stamp]) .line-time { opacity: 0; }
+/* A name and its time are taller than 1 line of words. Leave room for both
+   before the next name. */
+.line[data-stamp]:not(:has(+ .line:not([data-first]))) { min-height: 47px; }
 .line:not([data-first]) .line-time { line-height: 26px; }
 .line:is(:hover, :focus-within, :focus, [data-active]) .line-time { opacity: 1; }
+.line[data-stamp]:has(+ .line:not([data-first]):is(:hover, :focus-within, :focus, [data-active])) > .line-who .line-time { opacity: 0; }
 .line[data-new] { animation: settle 420ms cubic-bezier(0.16, 0.9, 0.3, 1) both; }
 @keyframes settle {
   from { opacity: 0; transform: translateY(9px); }
@@ -425,6 +434,18 @@
 .line:is(:focus-visible, [data-active]) > .line-tools,
 .line-tools:is(:focus-within, :has([data-state='open'])) { opacity: 1; pointer-events: auto; }
 
+/* Always there, so nothing moves when someone starts or stops writing. */
+.typing { position: relative; display: flex; align-items: center; gap: 18px; height: 42px; padding-bottom: 12px; }
+.typing-one { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 17px; }
+@media (min-width: 720px) {
+  .typing-one:first-child {
+    position: absolute;
+    left: calc(-1 * (var(--name) + var(--gutter)));
+    width: var(--name);
+    justify-content: flex-end;
+  }
+}
+
 /* Replies sit in the margin. They are floats that clear each other, so they
    stack beside the talk and never push it apart. */
 .notes {
@@ -457,6 +478,7 @@
   .line-who { position: static; width: auto; text-align: left; display: flex; align-items: baseline; gap: 8px; order: -1; }
   .line:not([data-first]) .line-who { display: none; }
   .line-time { display: inline; }
+  .line[data-stamp] { min-height: 0 !important; }
   .line-tools { position: static; order: 1; align-self: flex-start; display: none; margin-block: 6px; }
   .line-tools button { min-height: 40px; padding-inline: 14px; font-size: 15px; }
   .line[data-active] > .line-tools, .line-tools:is(:focus-within, :has([data-state='open'])) { display: flex; }
@@ -472,8 +494,8 @@
 [data-composer]::before {
   content: '';
   position: absolute;
-  inset: -22px 0 auto;
-  height: 22px;
+  inset: -12px 0 auto;
+  height: 12px;
   background: linear-gradient(transparent, var(--background));
   pointer-events: none;
 }
@@ -530,5 +552,5 @@
 [data-slot='dropdown-menu-radio-item'] { font-size: 15.5px; min-height: 36px; }
 [data-slot='dropdown-menu-label'] { font-size: 14px; }
 [data-slot='command-input'] { font-size: 17px; }
-[data-slot='command-input-wrapper'] [data-slot='input-group'] { height: 44px !important; border-radius: 4px !important; }
+[data-slot='command-input-wrapper'] [data-slot='input-group'] { background: var(--card) !important; height: 44px !important; border-radius: 4px !important; }
 [cmdk-group-heading] { font-size: 14px !important; }

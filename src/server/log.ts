@@ -47,7 +47,13 @@ async function lastIssued(ctx: Ctx) {
 export async function sync(
   ctx: Ctx,
   self: Self,
-  input: { cursor: string; room: string | null; typing?: boolean }
+  input: {
+    cursor: string;
+    room: string | null;
+    typing?: boolean;
+    /** Nothing moved on this device since it last asked. */
+    still?: boolean;
+  }
 ): Promise<SyncAnswer> {
   const now = ctx.now();
   const cursor = await openCursor(ctx, input.cursor);
@@ -59,7 +65,13 @@ export async function sync(
   )
     return { cursor: '', changes: [], reset: true, now };
 
-  await touch(ctx, self, input.room, Boolean(input.typing));
+  // With 2 devices open, you are where you last walked in. The other device
+  // must not pull you back each time it asks.
+  const stays =
+    input.still &&
+    !input.typing &&
+    self.hereAt > now - ctx.config.polling.goneAfter * 1000;
+  await touch(ctx, self, stays ? self.hereRoom : input.room, Boolean(input.typing));
 
   const rows = await ctx.db
     .select()

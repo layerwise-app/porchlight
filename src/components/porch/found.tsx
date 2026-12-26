@@ -1,7 +1,9 @@
 import { usePorch, useState$ } from '~/client/react';
 import { photoSources } from '~/components/room/photos';
-import { Words } from '~/components/room/words';
+import { Marked, Words } from '~/components/room/words';
 import { roomName } from '~/components/street/life';
+import { finder } from '~/shared/find';
+import { plain } from '~/shared/text';
 import { when } from '~/shared/time';
 import type { Message } from '~/shared/types';
 import type { ReactNode } from 'react';
@@ -9,20 +11,25 @@ import { PersonName } from './person';
 import { RoomLink } from './places';
 
 /** 1 message outside its room: in the digest, in search, and in saved. */
-export function Found({ m, why, answer, children }: { m: Message; why?: string[]; answer?: boolean; children?: ReactNode }) {
+export function Found({ m, why, answer, words, children }: { m: Message; words?: string; why?: string[]; answer?: boolean; children?: ReactNode }) {
   const porch = usePorch();
   const room = useState$((s) => s.rooms[m.room]);
   const now = useState$((s) => s.now);
   const name = room ? roomName(room, porch.get()) : '';
+  const find = words ? finder(words) : undefined;
+  // A long message is cut short, unless that would hide the word.
+  const deep = find ? plain(m.body, porch.nameOf).search(find) > 240 : false;
+  const choices = find ? m.poll?.options.filter((o) => o.search(find) >= 0) : undefined;
   return (
     <li className='line' data-first>
       <div className='line-who'>
         <PersonName id={m.author} />
         <span className='line-time !opacity-100 truncate'>{name}</span>
       </div>
-      <div className='words line-clamp-6'>
-        {m.body ? <Words body={m.body} /> : null}
-        {m.poll ? <p>Poll: {m.poll.question}</p> : null}
+      <div className={`words ${deep ? '' : 'line-clamp-6'}`}>
+        {m.body ? <Words body={m.body} words={words} /> : null}
+        {m.poll ? <p>Poll: <Marked text={m.poll.question} find={find} /></p> : null}
+        {choices?.length ? <p>Choice: <Marked text={choices.join(', ')} find={find} /></p> : null}
       </div>
       {m.photos.length ? (
         <div className='mt-1.5 flex gap-1.5'>

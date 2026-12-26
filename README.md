@@ -2,7 +2,7 @@
 
 # Porchlight
 
-Chat rooms for a club, a class, or a neighborhood of up to 300 people. Every room is a house on a street. Its windows light up when someone is in, it glows with the talk of the last hour, and a letter waits in the mailbox when something is for you.
+Chat rooms for a club, a class, or a neighborhood of up to 300 people. Every room is a house on a street. Its windows light up when someone is in, it glows with the talk of the last hour, and a letter waits in the mailbox when something is for you. You count too: a window lights up as soon as you walk in.
 
 - `/` opens onto the sample street.
 - `/demo` is the whole app with a sample community, Alder Street. It runs in the browser and writes nothing to a server.
@@ -47,6 +47,8 @@ Give each house a daytime `wall`, `roof`, and `door`. Evening colors are mixed f
 
 All rules live in plain functions in `src/server/`, and `src/server/actions.ts` is the only way in. Each action there names who may ask.
 
+Search finds whole words first, then words that start with what you typed, and never letters inside a word. `src/shared/find.ts` holds these rules for the server and the sample.
+
 ## How messages arrive
 
 There are no websockets. The browser asks 1 question, "what is new since this cursor?", and gets messages, edits, deletions, reactions, reads, typing, and who is around, for every room at once. **Messages arrive in about 2 seconds.** In a test with 5 browsers and 100 messages, half arrived in 0.9 seconds, 95 of 100 in 1.5, and the slowest in 1.8.
@@ -55,6 +57,7 @@ There are no websockets. The browser asks 1 question, "what is new since this cu
 - Tabs of the same person share 1 loop.
 - Every message gets its ID in the browser, so sending it again never posts it twice. The server gives each message its number in the room, so every screen has the same order.
 - Drafts and unsent messages stay in the browser through a reload or a lost connection.
+- With 2 devices open, you are in the room you last walked into, typed in, or came back to.
 - The change log keeps 24 hours. An older cursor loads the rooms again. Old entries are cleared during normal requests, so there is nothing to schedule.
 - The cursor is encrypted. For 45 seconds it can stand in for the sign-in check, but never for the membership check. A device that signs out elsewhere can therefore hear new messages for up to 45 more seconds.
 

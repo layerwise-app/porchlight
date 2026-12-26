@@ -43,8 +43,13 @@ export function Field({ value, onChange, onSend, onEscape, onUpWhenEmpty, onPast
     const el = box.current!;
     if (caret.current !== null) el.setSelectionRange(caret.current, caret.current);
     caret.current = null;
+    // The box around it keeps its size while this is measured, so the talk
+    // above does not move.
+    const around = el.parentElement!;
+    around.style.minHeight = `${around.offsetHeight}px`;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight + 2, window.innerHeight * 0.32)}px`;
+    around.style.minHeight = '';
   }, [value]);
 
   const found = asked

@@ -2,6 +2,7 @@ import type { Backend } from '~/client/backend';
 import { config } from '~/porchlight.config';
 import type { ActionName, Input, Output } from '~/server/actions';
 import { countMessage, gapsBetween, whatMattered } from '~/shared/counting';
+import { findable, partsOf, rank } from '~/shared/find';
 import { cleanBody, mentionsIn, plain } from '~/shared/text';
 import { MINUTE } from '~/shared/time';
 import {
@@ -302,17 +303,19 @@ export function createSample(): Backend {
       return { ok: true };
     },
     search: ({ words, from, room, since, until, skip = 0 }) => {
-      const parts = words.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!parts.length && !from && !since && !until) return { messages: [], more: false };
+      const parts = partsOf(words);
+      if (!parts.length && (words.trim() || (!from && !since && !until))) return { messages: [], more: false };
       const nameOf = (id: string) => data.people.find((p) => p.id === id)?.name;
       const found = [...messages.values()]
-        .filter((m) => {
-          if (m.removed || (from && m.author !== from) || (room && m.room !== room)) return false;
-          if ((since && m.at < since) || (until && m.at > until)) return false;
-          const text = [plain(m.body, nameOf), m.poll?.question, ...(m.poll?.options ?? [])].join(' ').toLowerCase();
-          return parts.every((p) => text.includes(p));
+        .flatMap((m) => {
+          if (m.removed || (from && m.author !== from) || (room && m.room !== room)) return [];
+          if ((since && m.at < since) || (until && m.at > until)) return [];
+          const text = [plain(m.body, nameOf), m.poll?.question, ...(m.poll?.options ?? [])].join(' ');
+          const place = rank(findable(text), parts);
+          return place ? [{ m, place }] : [];
         })
-        .sort((a, b) => b.at - a.at);
+        .sort((a, b) => b.place - a.place || b.m.at - a.m.at)
+        .map(({ m }) => m);
       return { messages: found.slice(skip, skip + 30), more: found.length > skip + 30 };
     },
     report: () => ({ ok: true }),

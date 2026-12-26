@@ -51,6 +51,25 @@ describe('unread counts', () => {
   });
 });
 
+describe('who is here', () => {
+  it('is the room you last walked into, with 2 devices open', async () => {
+    const other = await w.room('welcome');
+    const di = await w.join('Dee Dogwood');
+    const { cursor } = await di.ask('boot');
+    const where = async () => (await ann.ask('boot')).people.find((p) => p.id === di.id)!.room;
+    await di.ask('sync', { cursor, room });
+    await di.ask('sync', { cursor, room: other });
+    await di.ask('sync', { cursor, room, still: true });
+    expect(await where()).toBe(other);
+    await di.ask('sync', { cursor, room, still: true, typing: true });
+    expect(await where()).toBe(room);
+    // The first device to ask after everyone was gone is where you are.
+    w.pass(10 * 60_000);
+    await di.ask('sync', { cursor, room: other, still: true });
+    expect(await where()).toBe(other);
+  });
+});
+
 describe('catching up', () => {
   it('folds a room by counting, and opens the gaps in place', async () => {
     const latest = await inRoom(ben);

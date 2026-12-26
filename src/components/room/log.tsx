@@ -120,6 +120,9 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
   const anchor = useRef<{ id: string; top: number } | null>(null);
   const following = useRef(true);
   const gliding = useRef(0);
+  const column = useRef<HTMLDivElement>(null);
+  /** Moves the talk up in a room too short to scroll. */
+  const sliding = useRef<Animation | null>(null);
   const [seen, setSeen] = useState(0);
   const [away, setAway] = useState(false);
 
@@ -130,7 +133,7 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
   const animate = useCallback(
     (id: string) => {
       const m = porch.get().messages[id];
-      return Boolean(m && m.seq > known.current.seq && Math.abs(porch.backend.now() - m.at) < 20_000);
+      return Boolean(m && m.author !== porch.get().me.id && m.seq > known.current.seq && Math.abs(porch.backend.now() - m.at) < 20_000);
     },
     [porch]
   );
@@ -248,35 +251,54 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
   useLayoutEffect(() => {
     const el = box.current!;
     if (placed.current !== view.opened) return;
+    const { current: talk } = column;
+    // A slide that is not finished continues from where it is.
+    const offset = sliding.current ? new DOMMatrix(getComputedStyle(talk!).transform).m42 : 0;
+    sliding.current?.cancel();
+    sliding.current = null;
     const kept = anchor.current && lineEl(anchor.current.id);
+    let moved = 0;
     if (kept && !gliding.current) {
-      const top = kept.getBoundingClientRect().top - el.getBoundingClientRect().top;
-      const moved = top - anchor.current!.top;
-      if (Math.abs(moved) > 0.5) el.scrollTop += moved;
+      const was = anchor.current!.top;
+      const off = () => kept.getBoundingClientRect().top - el.getBoundingClientRect().top - was;
+      if (Math.abs(off()) > 0.5) el.scrollTop += off();
+      moved = off();
     }
-    if (following.current) {
-      // New lines land in the open space at the end. When it is used up, the
-      // page moves up once and there is space again.
-      const last = end.current!.getBoundingClientRect().top;
-      if (last > el.getBoundingClientRect().bottom - 14) glide(el.scrollHeight - el.clientHeight);
-      else look();
+    if (!following.current) return;
+    // A new line takes the place of the typing light, and the talk moves up:
+    // by scrolling, or by sliding while everything still fits.
+    const goal = el.scrollHeight - el.clientHeight;
+    if (goal - el.scrollTop > 1) glide();
+    else look();
+    if (Math.abs(offset - moved) > 0.5 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const slide = talk!.animate(
+        [{ transform: `translateY(${offset - moved}px)` }, { transform: 'none' }],
+        { duration: 340, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' }
+      );
+      sliding.current = slide;
+      slide.onfinish = () => {
+        if (sliding.current === slide) sliding.current = null;
+      };
     }
-  }, [items, outgoing.length, from, to]);
+  }, [items, outgoing, from, to]);
 
-  const glide = (goal: number) => {
+  /** To the end, wherever that is by the time it gets there. */
+  const glide = () => {
     const el = box.current!;
+    const goal = () => el.scrollHeight - el.clientHeight;
     cancelAnimationFrame(gliding.current);
     const start = el.scrollTop;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || goal - start > el.clientHeight * 1.5) {
-      el.scrollTop = goal;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || goal() - start > el.clientHeight * 1.5) {
+      el.scrollTop = goal();
       gliding.current = 0;
       look();
       return;
     }
     const began = performance.now();
     const step = (t: number) => {
-      const p = Math.min(1, (t - began) / 340);
-      el.scrollTop = start + (goal - start) * (1 - (1 - p) ** 3);
+      // A frame can be older than the call that asked for it.
+      const p = Math.min(1, Math.max(0, (t - began) / 340));
+      el.scrollTop = start + (goal() - start) * (1 - (1 - p) ** 3);
       if (p < 1) gliding.current = requestAnimationFrame(step);
       else {
         gliding.current = 0;
@@ -323,9 +345,15 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     // The phone's keyboard and the window change the height. Stay at the end.
     const watch = new ResizeObserver(() => {
       const el = box.current;
-      if (el && following.current && placed.current === latest.current.view.opened) el.scrollTop = el.scrollHeight;
+      if (el && !gliding.current && following.current && placed.current === latest.current.view.opened) el.scrollTop = el.scrollHeight;
+      if (!sliding.current && !gliding.current) look();
     });
     watch.observe(box.current!);
+    // A field that opens inside the talk moves lines without a new message.
+    const inside = new ResizeObserver(() => {
+      if (!sliding.current && !gliding.current) look();
+    });
+    inside.observe(column.current!);
     const again = () => look();
     window.addEventListener('focus', again);
     document.addEventListener('visibilitychange', again);
@@ -333,6 +361,7 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     window.addEventListener('porch:reply', reply);
     return () => {
       watch.disconnect();
+      inside.disconnect();
       window.removeEventListener('focus', again);
       document.removeEventListener('visibilitychange', again);
       window.removeEventListener('porch:reply', reply);
@@ -344,7 +373,7 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
     if (view.newer) void porch.enter(room, undefined, true).then(() => porch.seen(room, porch.room(room)?.lastSeq ?? 0));
     else {
       setWin(winAt(Math.max(0, items.length - ROWS), items.length));
-      requestAnimationFrame(() => glide(box.current!.scrollHeight - box.current!.clientHeight));
+      requestAnimationFrame(() => glide());
     }
   };
 
@@ -409,8 +438,8 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
         onWheel={() => { cancelAnimationFrame(gliding.current); gliding.current = 0; }}
         className='absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain [overflow-anchor:none] focus-visible:-outline-offset-2'
       >
-        <div className='play'>
-          <div className='play-column pt-6'>
+        <div className='play flex min-h-full flex-col justify-end [overflow-y:clip]'>
+          <div ref={column} className='play-column w-full pt-6'>
             {view.older || from > 0 ? (
               <p className='pb-4 text-center text-sm text-muted-foreground'>Opening older messages</p>
             ) : (
@@ -439,8 +468,8 @@ export function Log({ room, answer }: { room: string; answer?: string }) {
             {view.newer || to < items.length ? <p className='py-4 text-center text-sm text-muted-foreground'>Opening newer messages</p> : null}
             {outgoing.map((o, i) => <Leaving key={o.id} o={o} first={i === 0 && lastBy !== me} />)}
             <div ref={end} className='page-end clear-none' />
-            <div className='min-h-[max(20vh,96px)]' aria-hidden={!typing.length}>
-              {typing.slice(0, 3).map((id) => <TypingRow key={id} id={id} />)}
+            <div className='typing' aria-hidden={!typing.length}>
+              {typing.slice(0, 3).map((id) => <TypingLight key={id} id={id} />)}
             </div>
           </div>
         </div>
@@ -584,15 +613,13 @@ function Beginning({ room, empty }: { room: string; empty: boolean }) {
   );
 }
 
-const TypingRow = ({ id }: { id: string }) => {
+const TypingLight = ({ id }: { id: string }) => {
   const name = useState$((s) => s.people[id]?.name);
   return (
-    <div className='relative mt-3 h-7'>
-      <div className='line-who flex items-center justify-end gap-2.5 max-[719px]:justify-start'>
-        <span className='name text-muted-foreground'>{name}</span>
-        <Pane lit typing />
-      </div>
-      <span className='sr-only'>{name} is writing</span>
+    <div className='typing-one'>
+      <span className='name truncate text-muted-foreground'>{name}</span>
+      <Pane lit typing />
+      <span className='sr-only'>is writing</span>
     </div>
   );
 };

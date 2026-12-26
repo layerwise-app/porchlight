@@ -97,7 +97,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Shape p={[[60, 24], [100, 62], [20, 62]]} as='wall' />
       <Boards x={26} y={62} w={68} h={24} />
       <path className='h-roof' d={line([[60, 18], [106, 62], [99, 65], [60, 28], [21, 65], [14, 62]])} />
-      {W({ x: 54, y: 42, w: 12, h: 13 })}
+      {W({ x: 53, y: 41, w: 14, h: 16 })}
       {W({ x: 33, y: 67, h: 13 })}{W({ x: 55, y: 67, h: 13 })}{W({ x: 76, y: 67, h: 13 })}
       <Shape p={[[14, 90], [20, 83], [100, 83], [106, 90]]} as='roof' />
       <Shape p={box(54, 96, 12, 24)} as='door' />
@@ -135,7 +135,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Boards x={16} y={66} w={50} h={56} gap={7} />
       <Shape p={[[41, 30], [68, 66], [14, 66]]} as='wall' />
       <path className='h-roof' d={line([[41, 23], [74, 67], [67, 70], [41, 34], [15, 70], [8, 67]])} />
-      {W({ x: 35, y: 50, w: 12, h: 12 })}
+      {W({ x: 34, y: 47, w: 14, h: 16 })}
       {W({ x: 22, y: 76, h: 14 })}{W({ x: 49, y: 76, h: 14 })}
       <Shape p={box(35, 96, 13, 26)} as='door' />
       <circle cx={45} cy={110} r={0.9} className='h-dot' />
@@ -156,7 +156,8 @@ const drawings: Record<HouseKey, Draw> = {
         )))}
       </g>
       <Shape p={[[12, 46], [12, 38], [36, 38], [42, 28], [78, 28], [84, 38], [108, 38], [108, 46]]} as='roof' />
-      {W({ x: 53, y: 31, w: 13, h: 13, round: true, bars: false })}
+      {/* A clock, not a window: it never lights up. */}
+      <circle cx={59.5} cy={37.5} r={6.5} className='h-trim' />
       <Stroke p={[[59.5, 34], [59.5, 38], [62.5, 39]]} w={1.1} />
       {W({ x: 24, y: 55, w: 12, h: 16 })}{W({ x: 43, y: 55, w: 12, h: 16 })}{W({ x: 65, y: 55, w: 12, h: 16 })}{W({ x: 84, y: 55, w: 12, h: 16 })}
       <Shape p={box(12, 78, 96, 4)} as='trim' />
@@ -174,7 +175,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Boards x={14} y={58} w={44} h={64} gap={7} />
       <Shape p={[[36, 26], [62, 58], [10, 58]]} as='wall' />
       <path className='h-roof' d={line([[36, 19], [68, 59], [61, 62], [36, 30], [11, 62], [4, 59]])} />
-      {W({ x: 30, y: 42, w: 12, h: 13 })}
+      {W({ x: 29, y: 40, w: 14, h: 16 })}
       {W({ x: 19, y: 67, h: 14 })}{W({ x: 42, y: 67, h: 14 })}
       <Shape p={box(30, 95, 13, 27)} as='door' />
       <Shape p={box(58, 84, 50, 38)} as='wall' />
@@ -195,8 +196,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Shape p={[[30, 56], [90, 56], [112, 82], [8, 82]]} as='roof' />
       <g className='h-faint'><path d={line([[24, 66], [96, 66]], false)} /><path d={line([[17, 74], [104, 74]], false)} /></g>
       <Shape p={[[48, 70], [60, 58], [72, 70], [72, 80], [48, 80]]} as='wall' />
-      {W({ x: 54, y: 67, w: 12, h: 10 })}
-      {W({ x: 23, y: 90, w: 14, h: 14 })}{W({ x: 41, y: 90, w: 10, h: 14 })}
+      {W({ x: 23, y: 89, w: 15, h: 16 })}{W({ x: 54, y: 67, w: 12, h: 10 })}{W({ x: 41, y: 90, w: 10, h: 14 })}
       <Shape p={box(56, 92, 13, 30)} as='door' />
       <circle cx={66} cy={108} r={0.9} className='h-dot' />
       {W({ x: 76, y: 90, w: 10, h: 14 })}{W({ x: 90, y: 90, w: 9, h: 14 })}
@@ -213,7 +213,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Shape p={box(22, 56, 76, 66)} as='wall' />
       <Shape p={[[22, 56], [40, 34], [80, 34], [98, 56]]} as='roof' />
       <g className='h-faint'><path d={line([[34, 42], [86, 42]], false)} /><path d={line([[28, 49], [92, 49]], false)} /></g>
-      {W({ x: 30, y: 62, w: 12, h: 15 })}{W({ x: 54, y: 62, w: 12, h: 15 })}{W({ x: 78, y: 62, w: 12, h: 15 })}
+      {W({ x: 29, y: 61, w: 14, h: 17 })}{W({ x: 54, y: 62, w: 12, h: 15 })}{W({ x: 78, y: 62, w: 12, h: 15 })}
       {W({ x: 29, y: 98, w: 32, h: 16 })}
       <Shape p={box(72, 96, 15, 26)} as='door' />
       <circle cx={75} cy={110} r={0.9} className='h-dot' />
@@ -231,7 +231,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Shape p={box(64, 34, 32, 88)} as='wall' />
       <Shape p={[[80, 2], [101, 35], [59, 35]]} as='roof' />
       <Stroke p={[[80, 3], [80, -5]]} w={1.4} />
-      <path className='h-lit' d='M84 -9a5 5 0 1 0 1 8a6 6 0 0 1 -1 -8z' />
+      <path className='h-trim' d='M84 -9a5 5 0 1 0 1 8a6 6 0 0 1 -1 -8z' />
       {W({ x: 73, y: 42, w: 14, h: 16 })}
       {W({ x: 74, y: 66, w: 12, h: 15 })}{W({ x: 74, y: 89, w: 12, h: 15 })}
       {W({ x: 27, y: 64, h: 14 })}{W({ x: 47, y: 64, h: 14 })}
@@ -248,7 +248,7 @@ const drawings: Record<HouseKey, Draw> = {
       <Shape p={box(22, 78, 76, 44)} as='wall' />
       <path className='h-roof' d='M10 86C22 70 34 44 60 36C86 44 98 70 110 86C104 90 98 86 92 88C82 91 76 86 60 87C44 86 38 91 28 88C22 86 16 90 10 86Z' />
       <g className='h-faint'><path d='M34 66Q60 56 86 66M26 76Q60 67 94 76' /></g>
-      {W({ x: 54, y: 60, w: 12, h: 12, round: true })}
+      {W({ x: 52, y: 57, w: 16, h: 16, round: true })}
       {W({ x: 29, y: 95, w: 13, h: 14 })}{W({ x: 78, y: 95, w: 13, h: 14 })}
       <path className='h-door' d='M52 122V103Q60 91 68 103V122Z' />
       <circle cx={65} cy={111} r={0.9} className='h-dot' />

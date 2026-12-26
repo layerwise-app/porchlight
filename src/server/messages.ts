@@ -14,6 +14,7 @@ import {
   roomMember,
   saved
 } from '~/db/schema';
+import { findable, partsOf } from '~/shared/find';
 import { cleanBody, cleanLine, mentionsIn, plain } from '~/shared/text';
 import { gapsBetween, whatMattered, type Counted } from '~/shared/counting';
 import { DAY, HOUR, MINUTE } from '~/shared/time';
@@ -76,9 +77,9 @@ async function findText(ctx: Ctx, body: string, extra: string[] = []) {
         .from(member)
         .where(inArray(member.id, ids.slice(0, 50)))
     : [];
-  return [plain(body, (id) => names.find((n) => n.id === id)?.name), ...extra]
-    .join(' ')
-    .toLowerCase();
+  return findable(
+    [plain(body, (id) => names.find((n) => n.id === id)?.name), ...extra].join(' ')
+  );
 }
 
 export async function send(ctx: Ctx, self: Self, input: SendInput) {
@@ -756,13 +757,13 @@ export async function search(
   const rooms = input.room
     ? [await needRoom(ctx, self.id, input.room)]
     : await readableRooms(ctx, self.id);
-  const words = input.words
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 8);
-  if (!words.length && !input.from && !input.since && !input.until)
+  const parts = partsOf(input.words);
+  if (
+    !parts.length &&
+    (input.words.trim() || (!input.from && !input.since && !input.until))
+  )
     return { messages: [], more: false };
+  const has = (text: string) => sql`instr(${message.find}, ${text}) > 0`;
   const rows = await ctx.db
     .select()
     .from(message)
@@ -773,13 +774,14 @@ export async function search(
         input.from ? eq(message.authorId, input.from) : undefined,
         input.since ? gte(message.createdAt, input.since) : undefined,
         input.until ? lte(message.createdAt, input.until) : undefined,
-        ...words.map(
-          (w) =>
-            sql`${message.find} like ${`%${w.replace(/[\\%_]/g, '\\$&')}%`} escape '\\'`
-        )
+        ...parts.map((p) => has(` ${p}`))
       )
     )
-    .orderBy(desc(message.createdAt))
+    .orderBy(
+      // Whole words first, then words that start the same.
+      ...(parts.length ? [desc(and(...parts.map((p) => has(` ${p} `)))!)] : []),
+      desc(message.createdAt)
+    )
     .limit(31)
     .offset(Math.min(input.skip ?? 0, 3000));
   return {

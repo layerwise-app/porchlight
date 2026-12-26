@@ -378,21 +378,21 @@ export function Leaving({ o, note, first }: { o: Outgoing; note?: boolean; first
       <div className={`words ${failed ? '' : 'opacity-75'}`}>{o.body ? <Words body={o.body} /> : null}</div>
       {o.photos.length ? <p className='text-sm text-muted-foreground'>with {count(o.photos.length, 'photo')}</p> : null}
       {o.poll ? <p className='text-sm text-muted-foreground'>Poll: {o.poll.question}</p> : null}
-      <p className={`text-sm ${failed ? 'text-destructive' : 'text-muted-foreground'}`} role={failed ? 'alert' : undefined}>
-        {failed ? (
-          <>
-            {o.error}{' '}
-            <button type='button' className='text-link font-semibold' onClick={() => porch.again(o.id)}>Try again</button>{' '}
-            <button type='button' className='text-link' onClick={() => porch.discard(o.id)}>Delete</button>
-          </>
-        ) : 'Sending'}
-      </p>
+      {failed ? (
+        <p className='text-sm text-destructive' role='alert'>
+          {o.error}{' '}
+          <button type='button' className='text-link font-semibold' onClick={() => porch.again(o.id)}>Try again</button>{' '}
+          <button type='button' className='text-link' onClick={() => porch.discard(o.id)}>Delete</button>
+        </p>
+      ) : null}
     </>
   );
-  if (note) return <div className='note'><p className='name'>{me.name}</p>{inner}</div>;
+  // Beside the name, so nothing below moves when the message has gone.
+  const sending = failed ? null : <span className='line-time'>Sending</span>;
+  if (note) return <div className='note'><p className='flex items-baseline gap-2'><span className='name'>{me.name}</span>{sending}</p>{inner}</div>;
   return (
     <div className='line' data-first={first || undefined} data-leaving>
-      <div className='line-who'>{first ? <span className='name'>{me.name}</span> : null}</div>
+      <div className='line-who'>{first ? <span className='name'>{me.name}</span> : null}{sending}</div>
       {inner}
     </div>
   );

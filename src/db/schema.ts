@@ -163,7 +163,7 @@ export const message = sqliteTable(
     seq: integer('seq').notNull(),
     authorId: text('author_id').notNull(),
     body: text('body').notNull(),
-    /** Lowercase words with names filled in, for search. */
+    /** Lowercase words with names filled in, for search. See shared/find.ts. */
     find: text('find').notNull().default(''),
     createdAt: integer('created_at').notNull(),
     editedAt: integer('edited_at'),

@@ -95,7 +95,12 @@ export class Porch {
   private state: State = empty;
   private listeners = new Set<() => void>();
   private cursor = '';
+  /** The room this tab shows, and the room the person is in: the last one
+      they walked into, in any tab. */
+  private at: string | null = null;
   private here: string | null = null;
+  /** The server knows about the last move. */
+  private still = false;
   private lastLively = Date.now();
   private typingRoom: string | null = null;
   private typingSent = 0;
@@ -143,7 +148,7 @@ export class Porch {
       this.stopping.push(() => target.removeEventListener(type, run));
     };
     on(document, 'visibilitychange', () => this.visible());
-    on(window, 'focus', () => this.tellHere());
+    on(window, 'focus', () => this.stand());
     on(window, 'online', () => this.back());
     on(window, 'offline', () => this.set({ online: false }));
     const clock = setInterval(() => this.tick(), 20_000);
@@ -169,7 +174,7 @@ export class Porch {
       this.set({
         status: 'ready',
         me: boot.me,
-        people: Object.fromEntries(boot.people.map((p) => [p.id, p])),
+        people: this.withMe(Object.fromEntries(boot.people.map((p) => [p.id, p])), boot.me.id),
         rooms: Object.fromEntries(boot.rooms.map((r) => [r.id, r])),
         saved: new Set(boot.saved),
         muted: new Set(boot.muted),
@@ -255,6 +260,7 @@ export class Porch {
       return;
     }
     this.lastLively = Date.now();
+    this.still = false;
     this.tick();
     if (this.backend.sample || !navigator.locks) {
       this.leading = true;
@@ -325,12 +331,15 @@ export class Porch {
     this.asking = true;
     const from = this.cursor;
     const typing = this.typingRoom !== null && this.typingRoom === this.here;
+    const { still } = this;
     this.typingRoom = null;
+    this.still = true;
     try {
       const answer = await this.backend.ask('sync', {
         cursor: from,
         room: this.here,
-        ...(typing ? { typing } : {})
+        ...(typing ? { typing } : {}),
+        ...(still ? { still } : {})
       });
       const wasOffline = !this.state.online;
       if (wasOffline) this.set({ online: true });
@@ -345,6 +354,7 @@ export class Porch {
       this.catchingUp = false;
       if (wasOffline) void this.flush();
     } catch (error) {
+      if (!still) this.still = false;
       this.stopFor(error);
     } finally {
       this.asking = false;
@@ -372,7 +382,11 @@ export class Porch {
       }
     } else if (message.t === 'reset') void this.reload();
     else if (message.t === 'message') this.apply({ changes: [{ k: 'message', m: message.m }] });
-    else if (message.t === 'here') this.here = message.room;
+    else if (message.t === 'here') {
+      this.here = message.room;
+      this.still = false;
+      this.set({ people: this.withMe(this.state.people) });
+    }
     else if (message.t === 'typing') {
       this.typingRoom = message.room;
       if (this.leading) this.askNow();
@@ -386,7 +400,7 @@ export class Porch {
   private async reload() {
     const open = Object.keys(this.state.open);
     await this.load();
-    if (this.here && open.includes(this.here)) await this.enter(this.here);
+    if (this.at && open.includes(this.at)) await this.enter(this.at);
     else this.set({ open: {} });
   }
 
@@ -481,7 +495,7 @@ export class Porch {
       }
     }
     if (lively) this.lastLively = Date.now();
-    this.set({ ...next, people, rooms, messages, open, typing, outgoing });
+    this.set({ ...next, people: this.withMe(people), rooms, messages, open, typing, outgoing });
     if (outgoing !== s.outgoing) this.save();
     this.dropOldTyping();
   }
@@ -497,14 +511,23 @@ export class Porch {
   // --- Being in a room -----------------------------------------------------
 
   goTo(room: string | null) {
-    this.here = room;
+    this.at = room;
     if (room) this.keepUnread.delete(room);
-    this.tellHere();
+    this.stand();
     this.lively();
     if (this.leading) this.askNow();
   }
-  private tellHere() {
+  /** You are in the room you look at, before the server has heard of it. */
+  private stand() {
+    this.here = this.at;
+    this.still = false;
+    this.set({ people: this.withMe(this.state.people) });
     this.tell({ t: 'here', room: this.here });
+  }
+  private withMe(people: State['people'], id = this.state.me.id) {
+    const me = people[id];
+    if (!me || (me.here && me.room === this.here)) return people;
+    return { ...people, [id]: { ...me, here: true, room: this.here } };
   }
 
   async enter(room: string, message?: string, whole?: boolean) {
